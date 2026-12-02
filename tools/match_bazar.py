@@ -4,13 +4,21 @@
     python tools/match_bazar.py
 
 Masukan:
-  docs/bazar-bb-ranmor-2026-12.csv     daftar 458 unit bazar (hasil ekstraksi PDF resmi)
-  https://hilang.refanoandreas.com/wp-json/wp/v2/kendaraan   arsip laporan (REST publik)
-  seo-audit/ss-ditemukan.json          arsip artikel SS yang menyebut 'ditemukan'
+  docs/bazar-bb-ranmor-2026-12.csv   daftar 458 unit bazar (hasil ekstraksi PDF resmi)
+  https://hilang.refanoandreas.com/wp-json/kh/v1/peta?limit=1000&arsip=1
+                                     plat ASLI dari meta `kh_plat` (ber-spasi, mis. "L 4136 BAK")
+  https://hilang.refanoandreas.com/wp-json/wp/v2/kendaraan   daftar id (pelengkap yang tak punya koordinat)
+  seo-audit/ss-ditemukan.json        arsip artikel SS yang menyebut 'ditemukan'
 
-Keluaran: bazar-cocok.json (daftar kecocokan) + ringkasan di stdout.
-Kecocokan = nomor polisi sama (semua tanda baca/spasi dibuang). Plat ganda
-("S5095LT/W2984HA") dicek per sisi.
+PENTING soal format plat: data bazar menulis plat GANDENG ("L2308ZX"), sedangkan
+kolom `kh_plat` di situs menyimpan ber-spasi ("L 2308 ZX"), dan sebagian laporan
+warga bisa tersimpan gandeng juga. Perbandingan dilakukan pada bentuk
+ternormalisasi: HURUF BESAR, hanya A-Z0-9 (spasi, titik, garis miring dibuang),
+dan plat ganda ("S5095LT/W2984HA") dipecah per sisi. Jangan pernah membandingkan
+string mentah — "L2308ZX" != "L 2308 ZX" walau kendaraannya sama.
+
+Keluaran: bazar-cocok.json + ringkasan stdout (cocok persis + daftar near-miss
+"angka sama, akhiran beda" untuk diperiksa manual).
 """
 import csv
 import json
@@ -22,11 +30,41 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CSV = os.path.join(ROOT, "docs", "bazar-bb-ranmor-2026-12.csv")
 SS = os.path.join(ROOT, "seo-audit", "ss-ditemukan.json")
 OUT = os.path.join(ROOT, "bazar-cocok.json")
-REST = "https://hilang.refanoandreas.com/wp-json/wp/v2/kendaraan?per_page=100&page=%d&_fields=id,title,link,date"
+HOST = "https://hilang.refanoandreas.com"
+PETA = HOST + "/wp-json/kh/v1/peta?limit=1000&arsip=1"
+REST = HOST + "/wp-json/wp/v2/kendaraan?per_page=100&page=%d&_fields=id,title,link,date"
+UA = {"User-Agent": "kh-bazar-matcher"}
 
 
 def norm(s):
+    """HURUF BESAR + hanya A-Z0-9 — pembanding format-agnostik."""
     return re.sub(r"[^A-Z0-9]", "", (s or "").upper())
+
+
+def core(s):
+    """Inti plat: huruf depan + angka (akhiran huruf dibuang)."""
+    m = re.match(r"^([A-Z]{1,2})(\d{1,4})", norm(s))
+    return m.group(1) + m.group(2) if m else None
+
+
+def sisi_plat(s):
+    """Plat bisa ditulis ganda: 'S5095LT/W2984HA' atau 'L5171SG/BK3237PA D'."""
+    return [x for x in re.split(r"[/,]", s or "") if norm(x)]
+
+
+def get_json(url):
+    return json.load(urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=90))
+
+
+def baca_bazar():
+    out = {}
+    with open(CSV, encoding="utf-8-sig") as f:
+        for r in csv.DictReader(f):
+            for sisi in sisi_plat(r["nopol"]):
+                k = norm(sisi)
+                if len(k) >= 4 and k != "NIHIL":
+                    out.setdefault(k, []).append(r)
+    return out
 
 
 def plat_dari_slug(url):
@@ -35,37 +73,42 @@ def plat_dari_slug(url):
     return (m.group(1) + " " + m.group(2) + " " + m.group(3)).upper() if m else ""
 
 
-def baca_bazar():
-    out = {}
-    with open(CSV, encoding="utf-8-sig") as f:
-        for r in csv.DictReader(f):
-            for sisi in re.split(r"[/,]", r["nopol"]):
-                k = norm(sisi)
-                if len(k) >= 4 and k != "NIHIL":
-                    out.setdefault(k, []).append(r)
-    return out
-
-
 def baca_arsip():
-    items, page = [], 1
+    """Plat asli dari meta kh_plat (lewat /kh/v1/peta) + pelengkap lewat slug."""
+    db, ids = [], set()
+    try:
+        data = get_json(PETA)
+        items = data if isinstance(data, list) else data.get("items", [])
+        for it in items:
+            if it.get("plat"):
+                db.append({"id": it["id"], "plat": it["plat"],
+                           "judul": (it.get("judul") or "")[:90], "sumber": "meta kh_plat",
+                           "tanggal": it.get("tanggal", "")})
+                ids.add(it["id"])
+    except Exception as e:
+        print("  /kh/v1/peta gagal:", e)
+
+    page = 1
     while True:
         try:
-            req = urllib.request.Request(REST % page, headers={"User-Agent": "kh-bazar-matcher"})
-            data = json.load(urllib.request.urlopen(req, timeout=60))
-        except Exception as e:  # halaman terakhir / jaringan
-            print("  arsip: berhenti di halaman", page, "->", e)
+            data = get_json(REST % page)
+        except Exception as e:
+            print("  wp/v2/kendaraan berhenti di halaman", page, "->", e)
             break
         if not data:
             break
-        items += data
+        for i in data:
+            if i["id"] in ids:
+                continue
+            plat = plat_dari_slug(i["link"])
+            if plat:
+                db.append({"id": i["id"], "plat": plat, "sumber": "slug (tanpa koordinat)",
+                           "judul": re.sub(r"<[^>]+>", "", i["title"]["rendered"])[:90],
+                           "tanggal": i["date"][:10]})
         if len(data) < 100:
             break
         page += 1
-    return [
-        {"id": i["id"], "plat": plat_dari_slug(i["link"]), "tanggal": i["date"][:10],
-         "judul": re.sub(r"<[^>]+>", "", i["title"]["rendered"]), "link": i["link"]}
-        for i in items
-    ]
+    return db
 
 
 PLATE = re.compile(r"\b([A-Z]{1,2})\s?(\d{1,4})\s?([A-Z]{1,3})\b")
@@ -76,17 +119,28 @@ def main():
     print("plat bazar unik:", len(bazar))
 
     arsip = baca_arsip()
-    print("arsip kendaraan situs:", len(arsip))
-    kena_arsip = []
-    for a in arsip:
-        k = norm(a["plat"])
-        if k in bazar:
-            kena_arsip.append(dict(plat=a["plat"], arsip=a, bazar=bazar[k]))
+    dari_meta = sum(1 for a in arsip if a["sumber"] == "meta kh_plat")
+    print("arsip kendaraan situs:", len(arsip), "(%d dari meta kh_plat, sisanya slug)" % dari_meta)
 
-    artikel = []
-    if os.path.exists(SS):
-        artikel = json.load(open(SS, encoding="utf-8"))
-    print("artikel SS:", len(artikel))
+    kena_arsip, near = [], []
+    inti_arsip = {}
+    for a in arsip:
+        for sisi in sisi_plat(a["plat"]):
+            k = norm(sisi)
+            if k in bazar:
+                kena_arsip.append({"plat": sisi, "format_db": a["plat"], "arsip": a, "bazar": bazar[k]})
+            c = core(sisi)
+            if c:
+                inti_arsip.setdefault(c, []).append(a)
+
+    for k, rows in bazar.items():
+        c = core(k)
+        for a in inti_arsip.get(c, []):
+            if norm(a["plat"]) != k:
+                near.append({"plat_bazar": rows[0]["nopol"], "plat_db": a["plat"], "id": a["id"],
+                             "judul": a["judul"], "kota_bazar": rows[0]["kota"]})
+
+    artikel = json.load(open(SS, encoding="utf-8")) if os.path.exists(SS) else []
     kena_ss = []
     for p in artikel:
         teks = re.sub(r"\s+", " ", p["title"] + " . " + p["text"])
@@ -94,18 +148,20 @@ def main():
             k = m.group(1) + m.group(2) + m.group(3)
             if k in bazar:
                 a, b = max(0, m.start() - 240), min(len(teks), m.end() + 240)
-                kena_ss.append(dict(plat=" ".join(m.groups()), bazar=bazar[k], ss_id=p["id"],
-                                    ss_tanggal=p["date"][:10], ss_judul=p["title"],
-                                    ss_link=p["link"], konteks=teks[a:b]))
+                kena_ss.append({"plat": " ".join(m.groups()), "bazar": bazar[k], "ss_id": p["id"],
+                                "ss_tanggal": p["date"][:10], "ss_judul": p["title"],
+                                "ss_link": p["link"], "konteks": teks[a:b]})
 
-    print("cocok dengan arsip situs:", len(kena_arsip))
-    print("cocok dengan artikel SS   :", len(kena_ss))
+    print("cocok persis dengan arsip situs:", len(kena_arsip))
+    print("cocok dengan artikel SS        :", len(kena_ss))
+    print("near-miss (angka sama, akhiran beda):", len(near))
     for h in kena_arsip:
-        print("  ARSIP", h["plat"], "->", h["arsip"]["judul"][:70])
-    for h in kena_ss:
-        print("  SS   ", h["plat"], h["ss_tanggal"], h["ss_judul"][:70])
+        print("  ARSIP", h["format_db"], "-> id", h["arsip"]["id"], h["arsip"]["judul"][:60])
+    for h in near:
+        print("  NEAR ", h["plat_bazar"], "vs DB", h["plat_db"], "|", h["judul"][:55])
 
-    json.dump({"kena_arsip": kena_arsip, "kena_ss": kena_ss},
+    json.dump({"bazar_total": len(bazar), "arsip_total": len(arsip),
+               "kena_arsip": kena_arsip, "kena_ss": kena_ss, "near_miss": near},
               open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print("tulis:", OUT)
 

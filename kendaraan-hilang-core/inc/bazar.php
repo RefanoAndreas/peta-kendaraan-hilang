@@ -115,3 +115,32 @@ function kh_bazar_tanggal_id( $ymd ) {
 	}
 	return (int) gmdate( 'j', $ts ) . ' ' . $bulan[ (int) gmdate( 'n', $ts ) ] . ' ' . gmdate( 'Y', $ts );
 }
+
+/**
+ * Tampilkan nomor polisi dengan format situs ("L 2308 ZX"), bukan gandeng
+ * seperti di berkas bazar ("L2308ZX") — supaya sama dengan kolom `kh_plat`
+ * di arsip laporan. Plat ganda ("S5095LT/W2984HA") diformat per sisi.
+ *
+ * @param string $plat Nomor polisi mentah dari sumber.
+ * @return string
+ */
+function kh_bazar_plat_tampil( $plat ) {
+	$plat = strtoupper( trim( (string) $plat ) );
+	if ( '' === $plat || 'NIHIL' === $plat ) {
+		return $plat;
+	}
+	$hasil = array();
+	foreach ( preg_split( '#[/,]#', $plat ) as $sisi ) {
+		$sisi = trim( $sisi );
+		if ( '' === $sisi ) {
+			continue;
+		}
+		$rapat = preg_replace( '/[^A-Z0-9]/', '', $sisi );
+		if ( preg_match( '/^([A-Z]{1,2})(\d{1,4})([A-Z]{1,3})$/', $rapat, $m ) && ! preg_match( '/\s/', $sisi ) ) {
+			$hasil[] = $m[1] . ' ' . $m[2] . ' ' . $m[3];
+		} else {
+			$hasil[] = $sisi;
+		}
+	}
+	return implode( ' / ', $hasil );
+}

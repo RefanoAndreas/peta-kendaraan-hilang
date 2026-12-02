@@ -108,7 +108,7 @@ $kh_plat_q  = isset( $_GET['plat'] ) ? sanitize_text_field( wp_unslash( $_GET['p
 						<td class="kh-bz-c-blok" data-l="Blok"><?php echo esc_html( $kh_r[0] ); ?></td>
 						<td class="kh-bz-c-no" data-l="No"><?php echo (int) $kh_r[1]; ?></td>
 						<td class="kh-bz-c-nopol" data-l="Nopol">
-							<span class="kh-bz-plat"><?php echo esc_html( $kh_r[2] ); ?></span>
+							<span class="kh-bz-plat"><?php echo esc_html( kh_bazar_plat_tampil( $kh_r[2] ) ); ?></span>
 							<span class="kh-bz-rangka">NOKA <?php echo esc_html( $kh_r[5] ); ?> · NOSIN <?php echo esc_html( $kh_r[6] ); ?></span>
 						</td>
 						<td data-l="Kota"><?php echo esc_html( $kh_r[4] ); ?></td>
