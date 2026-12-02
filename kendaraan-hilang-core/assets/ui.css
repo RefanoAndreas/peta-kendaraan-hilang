@@ -274,6 +274,45 @@ a.plat:focus-visible {
 }
 
 .foot .kh-legal-nav a:hover { color: #35f0c8; }
+
+/* Varian ringkas panel: 5 butir (4 tautan + "Lainnya") muat satu baris. */
+.foot .kh-legal-nav--ringkas { gap: 0.4rem; }
+
+.foot .kh-legal-nav--ringkas > a,
+.foot .kh-legal-nav--ringkas > .kh-nav-more > summary,
+.foot .kh-legal-nav--ringkas .kh-nav-more-list a {
+	font-size: 9px;
+	letter-spacing: 0.08em;
+}
+
+/* Lipatan "Lainnya" di menu panel: 4 tautan utama selalu tampil, sisanya
+   dibuka di baris baru tanpa JavaScript (elemen <details>). */
+.foot .kh-nav-more {
+	display: inline-flex;
+	align-items: baseline;
+}
+
+.foot .kh-nav-more > summary {
+	list-style: none;
+	cursor: pointer;
+	padding: 2px 0;
+	font: 700 10px Orbitron, sans-serif;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: #7fc9d8;
+}
+
+.foot .kh-nav-more > summary::-webkit-details-marker { display: none; }
+.foot .kh-nav-more > summary::after { content: " \25BE"; color: var(--dim); }
+.foot .kh-nav-more[open] > summary::after { content: " \25B4"; }
+.foot .kh-nav-more[open] { flex-basis: 100%; display: block; }
+
+.foot .kh-nav-more-list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.45rem 0.6rem;
+	margin-top: 0.35rem;
+}
 .foot strong { color: #a7d8e2; }
 
 /* ---------------- peta ---------------- */

@@ -323,3 +323,42 @@ function kh_legal_nav() {
 	}
 	echo '</nav>';
 }
+
+/**
+ * Menu footer yang ringkas untuk PANEL PETA (sidebar 360 px).
+ *
+ * Panel cuma punya ~330 px: kalau semua halaman didaftar, tiap fitur baru
+ * menambah satu baris dan panel makin sempit isinya. Jadi hanya 4 tautan
+ * yang paling sering dipakai yang selalu tampil, sisanya masuk lipatan
+ * "Lainnya" (<details>, tanpa JavaScript). Halaman lain tetap memakai
+ * kh_legal_nav() yang lengkap.
+ */
+function kh_legal_nav_panel() {
+	$utama = array();
+
+	if ( get_option( 'kh_wilayah_page' ) ) {
+		$utama['/wilayah/'] = 'Wilayah';
+	}
+	$utama['/panduan/']          = 'Panduan';
+	$utama['/analitik/']         = 'Statistik';
+	$utama['/bazar-bb-ranmor/']  = 'Bazar BB';
+
+	$lain = array(
+		'/tentang/'    => 'Tentang',
+		'/privasi/'    => 'Kebijakan Privasi',
+		'/disclaimer/' => 'Disclaimer',
+		'/kontak/'     => 'Kontak',
+	);
+
+	echo '<nav class="kh-legal-nav kh-legal-nav--ringkas">';
+	foreach ( $utama as $url => $label ) {
+		printf( '<a href="%s">%s</a>', esc_url( home_url( $url ) ), esc_html( $label ) );
+	}
+	echo '<details class="kh-nav-more">';
+	echo '<summary>Lainnya</summary>';
+	echo '<span class="kh-nav-more-list">';
+	foreach ( $lain as $url => $label ) {
+		printf( '<a href="%s">%s</a>', esc_url( home_url( $url ) ), esc_html( $label ) );
+	}
+	echo '</span></details></nav>';
+}
