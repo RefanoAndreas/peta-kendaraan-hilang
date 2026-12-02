@@ -217,6 +217,7 @@ function kh_is_info_page() {
 	$slug = get_post_field( 'post_name', get_queried_object_id() );
 	$list = array_keys( kh_legal_pages() );
 	$list[] = 'cek-status';
+	$list[] = 'bazar-bb-ranmor';
 	return in_array( $slug, $list, true );
 }
 
@@ -311,6 +312,7 @@ function kh_legal_nav() {
 
 	$items['/panduan/']    = 'Panduan';
 	$items['/analitik/']   = 'Statistik';
+	$items['/bazar-bb-ranmor/'] = 'Bazar BB';
 	$items['/privasi/']    = 'Kebijakan Privasi';
 	$items['/disclaimer/'] = 'Disclaimer';
 	$items['/kontak/']     = 'Kontak';

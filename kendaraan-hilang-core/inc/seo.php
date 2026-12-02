@@ -206,6 +206,17 @@ function kh_seo_context() {
 		return $out;
 	}
 
+	if ( is_page( 'bazar-bb-ranmor' ) && function_exists( 'kh_bazar_info' ) ) {
+		$info         = kh_bazar_info();
+		$out['url']   = home_url( '/bazar-bb-ranmor/' );
+		$out['title'] = 'Bazar BB Ranmor Polrestabes Surabaya 2026 — Daftar Kendaraan Barang Bukti';
+		$out['desc']  = sprintf(
+			'Daftar %d kendaraan barang bukti (BB) ranmor yang diserahkan di bazar Polrestabes Surabaya 2–15 Desember 2026 di Satpas Colombo. Cari nomor polisimu dan cek syarat pengambilannya.',
+			(int) $info['total']
+		);
+		return $out;
+	}
+
 	if ( is_page() ) {
 		$page = get_post( get_queried_object_id() );
 		if ( $page ) {

@@ -1,0 +1,238 @@
+/* =========================================================
+   Halaman bazar BB ranmor (daftar kendaraan + pencarian)
+   Dipakai bersama assets/site.css (variabel warna global).
+   ========================================================= */
+
+.kh-sr {
+	position: absolute;
+	width: 1px; height: 1px;
+	padding: 0; margin: -1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+.kh-bz-h2 {
+	margin: 26px 0 10px;
+	font-family: Orbitron, "Segoe UI", sans-serif;
+	font-size: 1rem;
+	letter-spacing: 0.02em;
+}
+
+/* ---------------- kartu info ---------------- */
+
+.kh-bz-meta {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+	gap: 10px;
+	margin: 16px 0 4px;
+}
+
+.kh-bz-meta-item {
+	border: 1px solid var(--line);
+	background: linear-gradient(180deg, rgba(53,240,200,0.05), rgba(53,240,200,0.01));
+	padding: 10px 12px;
+}
+
+.kh-bz-k {
+	display: block;
+	font: 700 10px Orbitron, sans-serif;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: var(--dim);
+}
+
+.kh-bz-v {
+	display: block;
+	margin-top: 3px;
+	font-size: 14px;
+	color: var(--tx);
+}
+
+/* ---------------- pencarian ---------------- */
+
+.kh-bz-cari {
+	margin: 22px 0 8px;
+	padding: 14px 14px 10px;
+	border: 1px solid var(--line);
+	background: rgba(7, 14, 21, 0.72);
+}
+
+.kh-bz-search {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+}
+
+#kh-bz-q {
+	flex: 1 1 auto;
+	min-width: 0;
+	background: #040d13;
+	border: 1px solid #1b4152;
+	color: var(--tx);
+	font-family: Rajdhani, "Segoe UI", system-ui, sans-serif;
+	font-size: 17px;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	padding: 11px 13px;
+}
+
+#kh-bz-q::placeholder { color: #4b7d86; text-transform: none; letter-spacing: 0.02em; }
+#kh-bz-q:focus { outline: 2px solid rgba(53, 240, 200, 0.45); outline-offset: 1px; border-color: var(--xm); }
+
+.kh-bz-reset {
+	background: transparent;
+	border: 1px solid #1b4152;
+	color: var(--dim);
+	font: 700 11px Orbitron, sans-serif;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	padding: 10px 12px;
+	cursor: pointer;
+}
+
+.kh-bz-reset:hover { color: var(--xm); border-color: var(--xm); }
+
+.kh-bz-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 11px 0 6px;
+}
+
+.kh-bz-chip {
+	background: transparent;
+	border: 1px solid #123641;
+	color: #8fb4bd;
+	font: 600 12px Rajdhani, sans-serif;
+	letter-spacing: 0.07em;
+	text-transform: uppercase;
+	padding: 5px 9px;
+	cursor: pointer;
+}
+
+.kh-bz-chip span { color: var(--dim); margin-left: 5px; font-size: 11px; }
+.kh-bz-chip:hover { border-color: var(--xm); color: var(--xm); }
+.kh-bz-chip.is-on {
+	background: rgba(53, 240, 200, 0.12);
+	border-color: var(--xm);
+	color: var(--xm);
+}
+.kh-bz-chip.is-on span { color: var(--xm); opacity: 0.75; }
+
+.kh-bz-count {
+	margin: 4px 0 0;
+	font-size: 12.5px;
+	color: var(--dim);
+	letter-spacing: 0.04em;
+}
+
+.kh-bz-count b { color: var(--tx); }
+
+/* ---------------- tabel ---------------- */
+
+.kh-bz-tablewrap { margin-top: 8px; }
+
+.kh-bz-table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 14px;
+}
+
+.kh-bz-table thead th {
+	position: sticky;
+	top: 0;
+	z-index: 2;
+	background: #071620;
+	border-bottom: 1px solid #1b4152;
+	text-align: left;
+	font: 700 10px Orbitron, sans-serif;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: var(--dim);
+	padding: 9px 10px;
+}
+
+.kh-bz-table tbody td {
+	border-bottom: 1px solid rgba(18, 48, 58, 0.75);
+	padding: 8px 10px;
+	vertical-align: top;
+}
+
+.kh-bz-table tbody tr:nth-child(even) { background: rgba(255, 255, 255, 0.014); }
+.kh-bz-table tbody tr:hover { background: rgba(53, 240, 200, 0.045); }
+
+.kh-bz-c-blok { width: 58px; }
+.kh-bz-c-no { width: 52px; color: var(--dim); }
+.kh-bz-c-blok,
+.kh-bz-c-no { font-variant-numeric: tabular-nums; }
+
+.kh-bz-plat {
+	font: 700 15px Orbitron, "Segoe UI", monospace;
+	letter-spacing: 0.06em;
+	color: #e8fbfd;
+}
+
+.kh-bz-rangka {
+	display: block;
+	margin-top: 2px;
+	font-size: 10.5px;
+	letter-spacing: 0.06em;
+	color: #4b7d86;
+	font-family: Rajdhani, monospace;
+}
+
+.kh-bz-c-nama { color: #a8cdd6; letter-spacing: 0.04em; }
+
+.kh-bz-empty {
+	margin: 14px 0 0;
+	padding: 14px;
+	border: 1px dashed #1b4152;
+	color: var(--dim);
+	font-size: 14px;
+}
+.kh-bz-empty b { color: var(--tx); }
+
+/* ---------------- syarat & catatan ---------------- */
+
+.kh-bz-syarat {
+	margin: 0 0 18px;
+	padding-left: 20px;
+	font-size: 14.5px;
+	color: #b9d8de;
+}
+.kh-bz-syarat li { margin: 6px 0; }
+.kh-bz-syarat strong { color: var(--tx); }
+
+.kh-bz-note {
+	border-left: 2px solid #1b4152;
+	padding: 2px 0 2px 14px;
+	font-size: 13px;
+	color: #7fa3ac;
+}
+.kh-bz-note code { color: #9ec6cf; background: rgba(255,255,255,0.04); padding: 0 3px; }
+
+/* ---------------- ponsel: tabel jadi kartu ---------------- */
+
+@media (max-width: 620px) {
+	.kh-bz-table thead { display: none; }
+	.kh-bz-table,
+	.kh-bz-table tbody,
+	.kh-bz-table tr,
+	.kh-bz-table td { display: block; width: auto; }
+
+	.kh-bz-table tbody tr {
+		position: relative;
+		border-bottom: 1px solid rgba(18, 48, 58, 0.9);
+		padding: 9px 10px 9px 10px;
+	}
+
+	.kh-bz-table tbody td { border: 0; padding: 1px 0; }
+	.kh-bz-table tbody td[data-l="Blok"],
+	.kh-bz-table tbody td[data-l="No"] { display: inline-block; padding-right: 8px; }
+
+	.kh-bz-table tbody td[data-l="Blok"]::after { content: " · "; color: var(--dim); }
+	.kh-bz-c-nama::before { content: attr(data-l) ": "; color: var(--dim); font-size: 11px; }
+	.kh-bz-rangka { font-size: 10px; }
+}
