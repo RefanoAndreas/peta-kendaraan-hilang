@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'KH_CORE_VERSION', '0.56.0' );
+define( 'KH_CORE_VERSION', '0.57.0' );
 define( 'KH_CORE_DIR', plugin_dir_path( __FILE__ ) );
 define( 'KH_CORE_URL', plugin_dir_url( __FILE__ ) );
 
@@ -60,6 +60,7 @@ require_once KH_CORE_DIR . 'inc/hub.php';
 require_once KH_CORE_DIR . 'inc/kecamatan.php';
 require_once KH_CORE_DIR . 'inc/panduan-publik.php';
 require_once KH_CORE_DIR . 'inc/bazar.php';
+require_once KH_CORE_DIR . 'inc/agent.php';
 
 register_activation_hook( __FILE__, 'kh_core_activate' );
 

@@ -345,20 +345,24 @@ function kh_legal_nav_panel() {
 
 	$lain = array(
 		'/tentang/'    => 'Tentang',
-		'/privasi/'    => 'Kebijakan Privasi',
-		'/disclaimer/' => 'Disclaimer',
 		'/kontak/'     => 'Kontak',
+		'/disclaimer/' => 'Ketentuan',
+		'/privasi/'    => 'Privasi',
 	);
 
 	echo '<nav class="kh-legal-nav kh-legal-nav--ringkas">';
 	foreach ( $utama as $url => $label ) {
 		printf( '<a href="%s">%s</a>', esc_url( home_url( $url ) ), esc_html( $label ) );
 	}
-	echo '<details class="kh-nav-more">';
-	echo '<summary>Lainnya</summary>';
-	echo '<span class="kh-nav-more-list">';
+	echo '</nav>';
+
+	/* Halaman wajib (Tentang/Kontak/Ketentuan/Privasi) SELALU terlihat, tidak lagi
+	   di dalam <details>: isi lipatan yang tertutup tidak dibaca agent/crawler yang
+	   merender DOM (temuan audit "no about/contact/legal links").
+	   Barisnya kecil supaya panel tetap muat satu baris. */
+	echo '<nav class="kh-legal-nav kh-legal-nav--legal" aria-label="Informasi situs">';
 	foreach ( $lain as $url => $label ) {
 		printf( '<a href="%s">%s</a>', esc_url( home_url( $url ) ), esc_html( $label ) );
 	}
-	echo '</span></details></nav>';
+	echo '</nav>';
 }

@@ -77,6 +77,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 			Data dikutip dari <a href="https://www.suarasurabaya.net/" target="_blank" rel="noopener nofollow">Suara Surabaya FM 100</a> dan laporan warga.
 			Nomor polisi ditampilkan <strong>lengkap</strong> agar warga mudah mengenali kendaraan dan segera melapor.
 			<a class="kh-foot-hub" href="<?php echo esc_url( home_url( '/wilayah/' ) ); ?>">Daftar laporan &amp; wilayah &rsaquo;</a>
+			<?php
+			/* Kontak machine-readable di beranda: email publik dari opsi `kh_contact_email`
+			   (sama dengan yang dipakai halaman /kontak/). Tanpa ini agent hanya melihat teks. */
+			$kh_mail = function_exists( 'kh_contact_email' ) ? kh_contact_email() : '';
+			if ( $kh_mail ) :
+				?>
+				<p class="kh-foot-mail">Koreksi atau permintaan hapus: <a href="mailto:<?php echo esc_attr( $kh_mail ); ?>"><?php echo esc_html( $kh_mail ); ?></a></p>
+			<?php endif; ?>
 			<?php kh_legal_nav_panel(); ?>
 		</div>
 	</aside>

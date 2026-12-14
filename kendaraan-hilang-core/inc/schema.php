@@ -25,7 +25,94 @@ function kh_print_schema() {
 		'name'  => $name,
 		'description' => get_bloginfo( 'description' ),
 		'inLanguage'  => 'id-ID',
+		'publisher'   => array( '@id' => $base . '#organization' ),
 	);
+
+	/* Organisasi penerbit. Wajib ada + lengkap (url, area, kontak, sameAs) supaya
+	   agent/crawler bisa memastikan entitas ini siapa — bukan menebak. */
+	$kh_email = function_exists( 'kh_contact_email' ) ? kh_contact_email() : '';
+	$kh_org   = array(
+		'@type'       => 'Organization',
+		'@id'         => $base . '#organization',
+		'name'        => $name,
+		'url'         => $base,
+		'description' => 'Proyek peta laporan kehilangan kendaraan bermotor di Jawa Timur. Data publik dari pemberitaan media dan laporan warga; tidak berafiliasi dengan media, kepolisian, atau instansi mana pun.',
+		'areaServed'  => array(
+			'@type' => 'AdministrativeArea',
+			'name'  => 'Jawa Timur, Indonesia',
+		),
+		'knowsLanguage' => array( 'id', 'en' ),
+	);
+	if ( function_exists( 'kh_agent_same_as' ) ) {
+		$kh_org['sameAs'] = kh_agent_same_as();
+	}
+	if ( $kh_email ) {
+		$kh_org['email']        = $kh_email;
+		$kh_org['contactPoint'] = array(
+			array(
+				'@type'             => 'ContactPoint',
+				'contactType'       => 'koreksi & permintaan hapus',
+				'email'             => $kh_email,
+				'availableLanguage' => array( 'id', 'en' ),
+			),
+		);
+	}
+	$graph[] = $kh_org;
+
+	/* Beranda: dataset publik + daftar laporan terbaru → jenis schema lebih dari satu
+	   dan agent punya jalur data yang bisa diambil tanpa merender peta. */
+	if ( is_front_page() ) {
+		$kh_counts = wp_count_posts( 'kendaraan' );
+		$kh_total  = isset( $kh_counts->publish ) ? (int) $kh_counts->publish : 0;
+
+		$graph[] = array(
+			'@type'              => 'Dataset',
+			'@id'                => $base . '#dataset',
+			'name'               => 'Laporan kehilangan kendaraan bermotor di Jawa Timur',
+			'description'        => sprintf( '%d laporan kehilangan kendaraan (motor & mobil) di Jawa Timur, lengkap dengan nomor polisi, lokasi, waktu kejadian, status dan level verifikasi.', $kh_total ),
+			'url'                => $base,
+			'creator'            => array( '@id' => $base . '#organization' ),
+			'isAccessibleForFree' => true,
+			'inLanguage'         => 'id-ID',
+			'spatialCoverage'    => array( '@type' => 'AdministrativeArea', 'name' => 'Jawa Timur, Indonesia' ),
+			'license'            => home_url( '/disclaimer/' ),
+			'distribution'       => array(
+				array(
+					'@type'          => 'DataDownload',
+					'contentUrl'     => rest_url( 'kh/v1/peta' ),
+					'encodingFormat' => 'application/json',
+					'name'           => 'Seluruh laporan (JSON)',
+				),
+			),
+		);
+
+		$kh_recent = get_posts( array(
+			'post_type'      => 'kendaraan',
+			'post_status'    => 'publish',
+			'numberposts'    => 10,
+			'orderby'        => 'date',
+			'order'          => 'DESC',
+			'no_found_rows'  => true,
+		) );
+		if ( $kh_recent ) {
+			$kh_items = array();
+			foreach ( $kh_recent as $kh_i => $kh_p ) {
+				$kh_items[] = array(
+					'@type'    => 'ListItem',
+					'position' => $kh_i + 1,
+					'url'      => get_permalink( $kh_p ),
+					'name'     => get_the_title( $kh_p ),
+				);
+			}
+			$graph[] = array(
+				'@type'           => 'ItemList',
+				'@id'             => $base . '#laporan-terbaru',
+				'name'            => 'Laporan terbaru',
+				'numberOfItems'   => count( $kh_items ),
+				'itemListElement' => $kh_items,
+			);
+		}
+	}
 
 	if ( is_singular( 'kendaraan' ) ) {
 		$id      = get_the_ID();
