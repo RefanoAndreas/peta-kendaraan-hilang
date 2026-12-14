@@ -138,7 +138,7 @@ HTML,
 <h2>Ingin ikut membantu?</h2>
 <p>Kalau melihat kendaraan yang cocok dengan salah satu laporan, buka laporannya dan tekan <strong>“Saya menemukan kendaraan ini”</strong>. Info itu masuk ke admin dan pelapor — bukan ke kolom komentar publik.</p>
 
-<p>Pertanyaan lain? Lihat <a href="/kontak/">halaman kontak</a>.</p>
+<p>Pertanyaan lain? Lihat <a href="/contact/">halaman kontak</a>.</p>
 HTML,
 		),
 
@@ -302,7 +302,7 @@ add_filter( 'template_include', function ( $template ) {
  * Menu legal (dipakai di footer semua template).
  */
 function kh_legal_nav() {
-	$items = array( '/tentang/' => 'Tentang' );
+	$items = array( '/about/' => 'Tentang' );
 
 	/* Hub wilayah: memberi setiap halaman jalan ke indeks wilayah. Hanya
 	   ditautkan kalau halamannya sudah dibuat (inc/hub.php). */
@@ -313,9 +313,9 @@ function kh_legal_nav() {
 	$items['/panduan/']    = 'Panduan';
 	$items['/analitik/']   = 'Statistik';
 	$items['/bazar-bb-ranmor/'] = 'Bazar BB';
-	$items['/privasi/']    = 'Kebijakan Privasi';
-	$items['/disclaimer/'] = 'Disclaimer';
-	$items['/kontak/']     = 'Kontak';
+	$items['/privacy/']    = 'Kebijakan Privasi';
+	$items['/terms/'] = 'Disclaimer';
+	$items['/contact/']     = 'Kontak';
 
 	echo '<nav class="kh-legal-nav">';
 	foreach ( $items as $url => $label ) {
@@ -344,10 +344,10 @@ function kh_legal_nav_panel() {
 	$utama['/bazar-bb-ranmor/']  = 'Bazar BB';
 
 	$lain = array(
-		'/tentang/'    => 'Tentang',
-		'/kontak/'     => 'Kontak',
-		'/disclaimer/' => 'Ketentuan',
-		'/privasi/'    => 'Privasi',
+		'/about/'    => 'Tentang',
+		'/contact/'     => 'Kontak',
+		'/terms/' => 'Ketentuan',
+		'/privacy/'    => 'Privasi',
 	);
 
 	echo '<nav class="kh-legal-nav kh-legal-nav--ringkas">';

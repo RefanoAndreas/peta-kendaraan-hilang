@@ -232,7 +232,7 @@ function kh_hub_block() {
 				Situs ini bukan media dan tidak berafiliasi dengan kepolisian maupun Radio Suara Surabaya.
 				Yang dikutip dari sumber hanya datanya (plat, model, waktu, lokasi); hak atas desain dan foto
 				tetap milik pemiliknya. Ada data yang perlu dikoreksi atau dihapus?
-				<a href="<?php echo esc_url( home_url( '/kontak/' ) ); ?>">Hubungi kami</a> &mdash; dilayani 1&times;24 jam.
+				<a href="<?php echo esc_url( home_url( '/contact/' ) ); ?>">Hubungi kami</a> &mdash; dilayani 1&times;24 jam.
 			</p>
 		</div>
 	</section>

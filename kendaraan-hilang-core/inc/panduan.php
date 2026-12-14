@@ -241,7 +241,7 @@ function kh_panduan_page() {
 				centang “tampilkan arsip”. Ubah ambang hanya lewat konstanta <code>KH_ARSIP_HARI</code>.</li>
 			<li><strong>Nomor polisi ditampilkan penuh</strong> (tanpa sensor) — keputusan produk agar warga bisa mengenali
 				kendaraan; keberatan pemilik ditangani lewat tombol “Laporkan data ini”.</li>
-			<li><strong>Halaman legal</strong> (/privasi/, /disclaimer/, /tentang/, /kontak/) diedit seperti halaman biasa di
+			<li><strong>Halaman legal</strong> (/privacy/, /terms/, /about/, /contact/) diedit seperti halaman biasa di
 				wp-admin. Kalau sebuah layanan baru dikirim datanya ke pihak ketiga, perbarui halaman privasi saat itu juga.</li>
 		</ul>
 

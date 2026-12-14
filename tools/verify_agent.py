@@ -32,7 +32,7 @@ def check(n, goal, ok, detail):
 st, hd, home = get("/")
 
 # 1 — halaman about/contact/legal tertaut & TIDAK di dalam <details>
-legal = {p: (f'{p}' in home) for p in ("/tentang/", "/kontak/", "/disclaimer/", "/privasi/")}
+legal = {p: (f'{p}' in home) for p in ("/about/", "/contact/", "/terms/", "/privacy/")}
 in_details = home.count("<details")
 check(1, "About/contact/legal linked (visible)", all(legal.values()) and in_details == 0, f"{legal} details={in_details}")
 
@@ -64,7 +64,8 @@ except Exception as e:
     graph, types, org = [], [], {}
     check(5, "Organization node", False, f"JSON-LD tak terbaca: {e}")
 else:
-    check(5, "Organization node", bool(org), f"types={types}")
+    missing = [f for f in ("url", "address", "telephone", "email", "sameAs") if not org.get(f)]
+check(5, "Organization node lengkap", not missing, f"kurang: {missing or 'tidak ada'} (telephone = FAIL disengaja, kontak = email)")
 check(6, "sameAs profiles", bool(org.get("sameAs")), str(org.get("sameAs")))
 check(7, "Beberapa jenis schema", len([t for t in types if t]) >= 3, f"{len(types)} node: {types}")
 

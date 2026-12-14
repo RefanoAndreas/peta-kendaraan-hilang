@@ -184,8 +184,8 @@ $kh_publik = '1' === (string) get_option( 'kh_analitik_publik', '0' );
 		<p class="an-foot-links">
 			<a href="<?php echo esc_url( home_url( '/' ) ); ?>">Peta</a>
 			<a href="<?php echo esc_url( home_url( '/lapor/' ) ); ?>">Laporkan kehilangan</a>
-			<a href="<?php echo esc_url( home_url( '/tentang/' ) ); ?>">Tentang</a>
-			<a href="<?php echo esc_url( home_url( '/disclaimer/' ) ); ?>">Disclaimer</a>
+			<a href="<?php echo esc_url( home_url( '/about/' ) ); ?>">Tentang</a>
+			<a href="<?php echo esc_url( home_url( '/terms/' ) ); ?>">Disclaimer</a>
 		</p>
 	</footer>
 

@@ -206,7 +206,7 @@ while ( have_posts() ) :
 				<br><span class="kh-copyright">
 					Yang dikutip dari sumber di atas hanya <strong>datanya</strong> (plat, model, waktu, lokasi). Desain dan foto tetap milik pemiliknya &mdash;
 					situs ini tidak berafiliasi dengan media tersebut. Ada data yang perlu dihapus? Gunakan tombol &ldquo;Laporkan data ini&rdquo; atau
-					<a href="<?php echo esc_url( home_url( '/kontak/' ) ); ?>">hubungi kami</a> (dilayani 1&times;24 jam).
+					<a href="<?php echo esc_url( home_url( '/contact/' ) ); ?>">hubungi kami</a> (dilayani 1&times;24 jam).
 				</span>
 			<?php endif; ?>
 		</div>

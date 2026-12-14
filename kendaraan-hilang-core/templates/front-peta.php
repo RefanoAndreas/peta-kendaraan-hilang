@@ -28,7 +28,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 		</div>
 
 		<div class="search">
-			<input id="q" placeholder="Cari plat, motor, atau lokasi&hellip;" autocomplete="off" aria-label="Cari laporan">
+			<?php
+			/* Form deklaratif WebMCP: agent yang browsernya sudah mendukung WebMCP bisa
+			   memakai kotak cari ini sebagai tool tanpa menunggu JavaScript kita.
+			   onsubmit="return false" karena penyaringan dilakukan langsung oleh ui.js. */
+			?>
+			<form id="kh-cari-form" role="search" method="get" action="<?php echo esc_url( home_url( '/' ) ); ?>"
+				toolname="cari_laporan"
+				tooldescription="Cari laporan kehilangan kendaraan di peta berdasarkan nomor polisi, model, atau nama lokasi."
+				onsubmit="return false;">
+				<input id="q" name="q" placeholder="Cari plat, motor, atau lokasi&hellip;" autocomplete="off" aria-label="Cari laporan"
+					toolparamdescription="Kata kunci: nomor polisi (mis. W 4859 NBF), model kendaraan, atau nama lokasi.">
+			</form>
 		</div>
 
 		<div class="chips-wrap" id="chips-wrap">
@@ -79,7 +90,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<a class="kh-foot-hub" href="<?php echo esc_url( home_url( '/wilayah/' ) ); ?>">Daftar laporan &amp; wilayah &rsaquo;</a>
 			<?php
 			/* Kontak machine-readable di beranda: email publik dari opsi `kh_contact_email`
-			   (sama dengan yang dipakai halaman /kontak/). Tanpa ini agent hanya melihat teks. */
+			   (sama dengan yang dipakai halaman /contact/). Tanpa ini agent hanya melihat teks. */
 			$kh_mail = function_exists( 'kh_contact_email' ) ? kh_contact_email() : '';
 			if ( $kh_mail ) :
 				?>

@@ -41,6 +41,14 @@ function kh_print_schema() {
 			'@type' => 'AdministrativeArea',
 			'name'  => 'Jawa Timur, Indonesia',
 		),
+		/* Alamat: situs dikelola perorangan dari Gresik (sama dengan situs penulis).
+		   Telephone sengaja TIDAK diisi — kanal kontak resmi situs ini hanya email. */
+		'address'     => array(
+			'@type'           => 'PostalAddress',
+			'addressLocality' => 'Gresik',
+			'addressRegion'   => 'Jawa Timur',
+			'addressCountry'  => 'ID',
+		),
 		'knowsLanguage' => array( 'id', 'en' ),
 	);
 	if ( function_exists( 'kh_agent_same_as' ) ) {
@@ -75,7 +83,7 @@ function kh_print_schema() {
 			'isAccessibleForFree' => true,
 			'inLanguage'         => 'id-ID',
 			'spatialCoverage'    => array( '@type' => 'AdministrativeArea', 'name' => 'Jawa Timur, Indonesia' ),
-			'license'            => home_url( '/disclaimer/' ),
+			'license'            => home_url( '/terms/' ),
 			'distribution'       => array(
 				array(
 					'@type'          => 'DataDownload',

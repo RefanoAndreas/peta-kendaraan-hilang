@@ -11,7 +11,7 @@
  *   6. Sitemap         — lastmod di index sitemap WordPress
  *
  * Tidak ada email/telepon yang ditambahkan di sini: kontak memakai opsi `kh_contact_email`
- * yang sudah dipakai halaman /kontak/.
+ * yang sudah dipakai halaman /contact/.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -62,10 +62,10 @@ function kh_agent_summary() {
 			'status_page' => home_url( '/cek-status/' ),
 		),
 		'pages'             => array(
-			'tentang'    => home_url( '/tentang/' ),
-			'kontak'     => home_url( '/kontak/' ),
-			'ketentuan'  => home_url( '/disclaimer/' ),
-			'privasi'    => home_url( '/privasi/' ),
+			'tentang'    => home_url( '/about/' ),
+			'kontak'     => home_url( '/contact/' ),
+			'ketentuan'  => home_url( '/terms/' ),
+			'privasi'    => home_url( '/privacy/' ),
 			'panduan'    => home_url( '/panduan/' ),
 			'wilayah'    => home_url( '/wilayah/' ),
 		),
@@ -396,7 +396,7 @@ add_action( 'wp_head', function () {
 		'name'        => 'peta-kendaraan-hilang',
 		'version'     => KH_AGENT_VERSION,
 		'description' => 'Laporan kehilangan kendaraan di Jawa Timur; data publik, tanpa login.',
-		'webmcp'      => 'imperative modelContext.registerTool on load (4 tool read-only)',
+		'webmcp'      => 'imperative modelContext.registerTool on load (4 tool) + form cari deklaratif (toolname/tooldescription)',
 		'endpoints'   => array(
 			'mcp'     => rest_url( 'kh/v1/mcp' ),
 			'map'     => rest_url( 'kh/v1/peta' ),
@@ -593,6 +593,30 @@ function kh_md_list_items( $html, $ordered = false ) {
 	}
 	return implode( "\n", $lines );
 }
+
+/* =========================================================================
+ * 4b. REDIRECT slug lama halaman legal → slug Inggris (/tentang/ → /about/).
+ *     `_wp_old_slug` tidak selalu terbentuk setelah wp_update_post, dan tautan di
+ *     konten halaman lama masih memakai slug lama. Redirect ini menjaga URL yang
+ *     sudah terindeks/terkirim tetap hidup (301).
+ * ====================================================================== */
+add_action( 'template_redirect', function () {
+	if ( is_admin() ) {
+		return;
+	}
+	$map  = array(
+		'tentang'    => 'about',
+		'kontak'     => 'contact',
+		'disclaimer' => 'terms',
+		'privasi'    => 'privacy',
+	);
+	$path = trim( (string) parse_url( isset( $_SERVER['REQUEST_URI'] ) ? $_SERVER['REQUEST_URI'] : '/', PHP_URL_PATH ), '/' );
+	if ( ! isset( $map[ $path ] ) ) {
+		return;
+	}
+	wp_safe_redirect( home_url( '/' . $map[ $path ] . '/' ), 301 );
+	exit;
+}, 1 );
 
 /* =========================================================================
  * 5. robots.txt — Content-Signal + petunjuk agent

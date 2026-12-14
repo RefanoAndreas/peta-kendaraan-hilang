@@ -103,7 +103,7 @@ if ( $pid && 'kendaraan' === get_post_type( $pid ) ) {
 		</p>
 		<div class="kh-legal-cta">
 			<a class="kh-legal-btn" href="<?php echo esc_url( home_url( '/' ) ); ?>">Kembali ke peta</a>
-			<a class="kh-legal-btn ghost" href="<?php echo esc_url( home_url( '/kontak/' ) ); ?>">Hubungi kami</a>
+			<a class="kh-legal-btn ghost" href="<?php echo esc_url( home_url( '/contact/' ) ); ?>">Hubungi kami</a>
 		</div>
 	<?php endif; ?>
 </main>

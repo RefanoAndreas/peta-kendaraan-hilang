@@ -76,7 +76,7 @@ $kh_terbaru = get_posts(
 
 	<p class="kh-404-kaki">
 		Butuh bantuan atau menemukan tautan yang rusak?
-		<a href="<?php echo esc_url( home_url( '/kontak/' ) ); ?>">Hubungi kami</a>.
+		<a href="<?php echo esc_url( home_url( '/contact/' ) ); ?>">Hubungi kami</a>.
 	</p>
 </main>
 
